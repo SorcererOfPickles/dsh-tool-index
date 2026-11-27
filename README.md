@@ -1,5 +1,7 @@
 # dsh-tool-index
 
+**English** | [简体中文](README.zh.md)
+
 **On-demand tool indexing for DeepSeek Harness (DSH)** — stop paying 15k–40k tokens on turn 1 for every installed MCP server and extension plugin, **without breaking Prefix KV Cache** and **without waiting for model-specific wire protocol extensions**.
 
 ## Why?
