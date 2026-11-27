@@ -41,6 +41,25 @@ In DeepSeek Harness (Desktop or Web):
 2. Restart DeepSeek Harness once to load the Web Settings panel (**Settings → Tool Index**).
 3. No configuration required—all newly started sessions automatically fold MCP and extension tools while keeping core coding tools native.
 
+## Compatibility
+
+| DSH version | Status | Notes |
+|---|---|---|
+| **0.2.1-rc.3** | ✅ **Verified** | The desktop build this plugin was developed and tested against. All automated tests pass, and both dispatch modes were exercised in a live session: gateway mode on a Gemini route, native unlock on `deepseek-official/deepseek-flash`. |
+| `0.2.0` | 🟡 Expected to work | The services and events used here are continuous across the `0.2` line. Not separately tested. |
+| `0.1.7` – `0.1.x` | 🟠 Best effort | Falls back to gateway-only dispatch when `toolUpdate`, `agentPresets.acquireScope`, or `sessionProjections` are unavailable. The Settings panel may not mount on builds without the `settings.section` contract. |
+| ≤ `0.1.6` | ❌ Not supported | Agent presets were directory-based (`~/.dsh/.agent-presets/`) rather than Loader rows, and the `dsh.client` / `settings.section` surface was not yet settled. |
+
+Runtime requirements: **Node.js >= 22**, Cordis `>= 4.0.0`, and a Host composition that provides the `tools` and `systemPrompt` services (every standard DSH profile does).
+
+Every newer capability is read defensively, so a missing API degrades one feature instead of failing the plugin:
+
+- No `llm.resolveModelInfo` or no `toolUpdate` on the model → `dispatchMode: "auto"` always uses the cache-safe gateway (fully functional, just without the native-unlock shortcut).
+- No `agentPresets.acquireScope` → the Token dashboard falls back to the global tool snapshot instead of a preset-scoped one.
+- No `sessionProjections` → live re-apply after a Settings change is limited to newly created sessions.
+- No `webServer` (headless deployments) → the HTTP routes stay unregistered; folding still works for agents.
+- The Settings panel is wrapped in an error boundary, so a rendering failure shows an inline message instead of blanking the page.
+
 ## Configuration (`cordis.patch.yml`)
 
 ```yaml

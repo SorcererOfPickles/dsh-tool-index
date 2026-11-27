@@ -44,6 +44,25 @@
 2. 重启一次 DeepSeek Harness，使前端设置面板加载生效（左下角 **设置 → 工具索引**）。
 3. 开箱即用，无需手动配置——此后每个新开会话都会自动按需折叠 MCP 与扩展工具。
 
+## 兼容性
+
+| DSH 版本 | 状态 | 说明 |
+|---|---|---|
+| **0.2.1-rc.3** | ✅ **实测通过** | 本插件开发与测试所用的桌面端版本。全部自动化测试通过，两种派发模式都在真机会话里跑通：Gemini 路由走网关模式，`deepseek-official/deepseek-flash` 走原生解锁。 |
+| `0.2.0` | 🟡 预期可用 | 本插件用到的服务与事件在 `0.2` 这一代是连续的，但未单独验证。 |
+| `0.1.7` – `0.1.x` | 🟠 尽力兼容 | 若缺少 `toolUpdate`、`agentPresets.acquireScope` 或 `sessionProjections`，会自动退化为纯网关模式；在没有 `settings.section` 契约的版本上，设置面板可能挂不上去。 |
+| ≤ `0.1.6` | ❌ 不支持 | 那时 Agent preset 还是目录式（`~/.dsh/.agent-presets/`）而非 Loader 行，`dsh.client` / `settings.section` 这套前端契约也尚未定型。 |
+
+运行要求：**Node.js >= 22**、Cordis `>= 4.0.0`，以及提供 `tools` 与 `systemPrompt` 服务的 Host 组合（任何标准 DSH profile 都满足）。
+
+所有新增能力都是防御式读取的，缺少某个 API 时只会关掉对应功能，不会让插件整体失败：
+
+- 没有 `llm.resolveModelInfo`，或模型信息里没有 `toolUpdate` → `dispatchMode: "auto"` 恒定走缓存安全的网关模式（功能完整，只是少了原生解锁那一步）。
+- 没有 `agentPresets.acquireScope` → Token 账单退化为读全局工具快照，而非按预设作用域统计。
+- 没有 `sessionProjections` → 设置变更后的即时热应用只对新建会话生效。
+- 没有 `webServer`（headless 部署）→ HTTP 路由不注册，Agent 侧的折叠照常工作。
+- 设置面板整体包了错误边界，渲染异常只显示一行内联提示，不会把页面打白。
+
 ## 进阶配置（`cordis.patch.yml`）
 
 也可以在设置页图形化调整，或在 profile 的 `cordis.patch.yml` 里声明默认值：
