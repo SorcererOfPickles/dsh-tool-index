@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "工具按需索引 (Tool Index)",
+    "description": "将庞大的 MCP 与扩展插件工具折叠为超轻量目录，按需检索 Schema 并转发调用，大幅削减首轮上下文 Token 且不破坏前缀 KV 缓存。"
+  }
+}

@@ -1,0 +1,51 @@
+# dsh-tool-index bundle layer.
+#
+# Folds non-core extension & MCP tool schemas into a compact index section
+# and exposes fixed `tool_search` + `tool_call` gateway tools per session,
+# cutting first-turn tool tokens while keeping the top-level `tools` array
+# 100% static across steps for Prefix KV Cache stability.
+- insert:
+    - id: dsh-tool-index
+      name: dsh-tool-index
+      config:
+        enabled: true
+        mode: auto
+        dispatchMode: auto
+        minFoldedTools: 3
+        excludePresets:
+          - minimal
+          - ptc
+          - qq-chat
+          - qq-chat-v2
+        alwaysActive:
+          - bash
+          - pwsh
+          - read
+          - read_image
+          - write
+          - edit
+          - str_replace_editor
+          - glob
+          - grep
+          - skill
+          - load_workspace_dependencies
+          - working_directory
+          - subagent
+          - subagent_fork
+          - send_message
+          - interrupt_agent
+          - list_agents
+          - job_list
+          - job_output
+          - job_kill
+          - todo_write
+          - ask_user_question
+          - exit_plan_mode
+          - present
+          - web_search
+          - web_fetch
+          - get_goal
+          - create_goal
+          - update_goal
+        alwaysFold: []
+        neverFold: []

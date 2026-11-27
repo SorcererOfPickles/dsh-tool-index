@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Tool Index (On-Demand Tool Loader)",
+    "description": "Fold bulky MCP and plugin tool schemas into a lightweight index, loading schemas and invoking tools on demand without invalidating the prefix KV cache."
+  }
+}

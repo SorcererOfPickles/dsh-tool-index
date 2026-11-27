@@ -1,0 +1,67 @@
+{
+  "name": "dsh-tool-index",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "On-demand tool indexing & Token Budget Dashboard for DeepSeek Harness: fold MCP & extension tool schemas into a compact catalog, automatically switch between DSH native toolUpdate and universal KV-cache-safe gateway, and manage group/tool placement from Settings.",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib/*.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "icon": "./icon.svg",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0",
+    "@deepseek-ai/dsh-system-prompt": ">=0.2.0",
+    "@deepseek-ai/schemastery": ">=3.18.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SorcererOfPickles/dsh-tool-index.git"
+  },
+  "homepage": "https://github.com/SorcererOfPickles/dsh-tool-index#readme",
+  "bugs": {
+    "url": "https://github.com/SorcererOfPickles/dsh-tool-index/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "cordis",
+    "mcp",
+    "tool-search",
+    "context-optimization",
+    "kv-cache"
+  ]
+}
