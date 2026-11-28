@@ -29,6 +29,7 @@ function createMockHarness({
   presetId = 'standard',
   presetDenied = [],
   modelCapabilities = {},
+  failSchemas = false,
 } = {}) {
   const globalTools = new Map()
   const hostListeners = new Map()
@@ -83,6 +84,7 @@ function createMockHarness({
       return visibleMap(agent).get(name)
     },
     schemas(agent) {
+      if (failSchemas) throw new Error('boom: a foreign tool declared a non-lossless JSON schema')
       const map = agent ? visibleMap(agent) : globalTools
       return [...map.values()]
         .map((d) => ({
@@ -558,5 +560,25 @@ describe('dsh-tool-index dual-mode (native <-> gateway) runtime & KV-cache stabi
         }),
       /Deferred tool "pwsh" is not in <deferred_tools>/,
     )
+  })
+
+  it('degrades instead of failing agent creation when the tool-schema snapshot throws', () => {
+    const { hostCtx, registerGlobalTool, createAgent } = createMockHarness({ failSchemas: true })
+    seedTools(registerGlobalTool)
+
+    mountToolIndex(hostCtx, {
+      enabled: true,
+      mode: 'auto',
+      minFoldedTools: 3,
+      alwaysActive: [...DEFAULT_ALWAYS_ACTIVE],
+    })
+
+    const agent = createAgent('sess-boom')
+
+    // `agent/created` is serial in DSH: a throw here would abort agent creation.
+    assert.doesNotThrow(() => hostCtx.emit('agent/created', { agent }))
+
+    // Nothing was mounted, and nothing was restricted: the session starts clean.
+    assert.equal(agent.sections().length, 0)
   })
 })

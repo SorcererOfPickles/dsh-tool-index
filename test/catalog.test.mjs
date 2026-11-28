@@ -134,6 +134,15 @@ describe('dsh-tool-index catalog & search', () => {
     assert.equal(byZh.matched[0].name, 'mcp__snowluma__qq_set_wake_config')
   })
 
+  it('returns an empty partition instead of throwing when the schema list is missing', () => {
+    for (const bad of [undefined, null, 'nope', 42, {}]) {
+      const res = partitionTools({ visibleSchemas: bad })
+      assert.deepEqual(res.folded, [])
+      assert.deepEqual(res.active, [])
+      assert.match(res.skippedReason, /not an array/)
+    }
+  })
+
   it(' enforces strict security isolation: restricted tools in a preset never enter the folded pool', () => {
     // Simulate a restricted preset (like qq-chat-v2) where pwsh/read/write were ALREADY hidden
     // before dsh-tool-index sees the agent's visible schemas.
